@@ -1,0 +1,186 @@
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Bell, BookOpen, Compass, MessageSquare, Moon, Search, Sun, User, Users, Menu, X, LogOut, LayoutDashboard, PenLine, Shield } from 'lucide-react'
+import { Avatar, Button, useToast } from '@/components/ui'
+import { useAuth } from '@/context/AuthContext'
+import { api } from '@/lib/api'
+import { cn } from '@/lib/cn'
+
+const nav = [
+  { to: '/library', label: 'Library', icon: BookOpen },
+  { to: '/social', label: 'Social', icon: Users },
+  { to: '/articles', label: 'Writing', icon: PenLine },
+  { to: '/discovery', label: 'Discovery', icon: Compass },
+]
+
+function ThemeToggle() {
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark)
+    try { localStorage.setItem('sam-theme', dark ? 'dark' : 'light') } catch { /* ignore */ }
+  }, [dark])
+  return (
+    <Button variant="ghost" size="icon" onClick={() => setDark(d => !d)} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}>
+      {dark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+    </Button>
+  )
+}
+
+export function Header() {
+  const { user, signOut } = useAuth()
+  const [open, setOpen] = useState(false)
+  const [menu, setMenu] = useState(false)
+  const [q, setQ] = useState('')
+  const [unread, setUnread] = useState(0)
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  useEffect(() => { setOpen(false); setMenu(false) }, [location.pathname])
+  useEffect(() => {
+    if (!user) { setUnread(0); return }
+    api.listNotifications().then(ns => setUnread(ns.filter(n => !n.read).length)).catch(() => {})
+  }, [user, location.pathname])
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
+        <Link to="/" className="mr-1 flex items-center gap-2" aria-label="Sam home">
+          <span className="grid h-9 w-9 place-items-center rounded-md bg-primary text-primary-foreground">
+            <BookOpen className="h-5 w-5" />
+          </span>
+          <span className="hidden font-serif text-lg font-semibold sm:block">Sam</span>
+        </Link>
+
+        <nav className="hidden items-center gap-1 md:flex">
+          {nav.map(n => (
+            <NavLink key={n.to} to={n.to}
+              className={({ isActive }) => cn('rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                isActive ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground')}>
+              {n.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <form className="ml-auto hidden w-56 items-center lg:flex" onSubmit={e => { e.preventDefault(); navigate(`/library?q=${encodeURIComponent(q)}`) }} role="search">
+          <div className="relative w-full">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search books, authors"
+              aria-label="Search"
+              className="h-9 w-full rounded-md border border-input bg-card pl-8 pr-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+          </div>
+        </form>
+
+        <div className="ml-auto flex items-center gap-0.5 lg:ml-2">
+          <ThemeToggle />
+          {user ? (
+            <>
+              <Link to="/notifications" className="relative" aria-label="Notifications">
+                <Button variant="ghost" size="icon"><Bell className="h-[18px] w-[18px]" /></Button>
+                {unread > 0 && <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">{unread > 9 ? '9+' : unread}</span>}
+              </Link>
+              <Link to="/messages" className="hidden sm:block" aria-label="Messages"><Button variant="ghost" size="icon"><MessageSquare className="h-[18px] w-[18px]" /></Button></Link>
+              <div className="relative">
+                <button onClick={() => setMenu(m => !m)} className="ml-1 rounded-full ring-offset-background focus-visible:ring-2 focus-visible:ring-ring" aria-haspopup="menu" aria-expanded={menu}>
+                  <Avatar name={user.display_name} src={user.avatar_url} size={34} />
+                </button>
+                {menu && (
+                  <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-lg border border-border bg-card py-1 shadow-xl" role="menu">
+                    <div className="border-b border-border px-3 py-2">
+                      <p className="truncate text-sm font-medium">{user.display_name}</p>
+                      <p className="truncate text-xs text-muted-foreground">@{user.username}</p>
+                    </div>
+                    {[
+                      { to: `/reader/${user.id}`, label: 'My profile', icon: User },
+                      { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+                      { to: '/bookshelf', label: 'Bookshelf', icon: BookOpen },
+                      { to: '/articles/my', label: 'My writing', icon: PenLine },
+                      { to: '/settings', label: 'Settings', icon: User },
+                    ].map(i => (
+                      <Link key={i.to} to={i.to} className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-secondary" role="menuitem">
+                        <i.icon className="h-4 w-4 text-muted-foreground" /> {i.label}
+                      </Link>
+                    ))}
+                    {user.role === 'admin' && (
+                      <Link to="/admin" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-secondary" role="menuitem"><Shield className="h-4 w-4 text-muted-foreground" /> Admin</Link>
+                    )}
+                    <button onClick={async () => { await signOut(); navigate('/') }} className="flex w-full items-center gap-2 border-t border-border px-3 py-2 text-left text-sm text-destructive hover:bg-secondary" role="menuitem">
+                      <LogOut className="h-4 w-4" /> Sign out
+                    </button>
+                  </div>
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="flex items-center gap-1.5">
+              <Link to="/signin"><Button variant="ghost" size="sm">Sign in</Button></Link>
+              <Link to="/signup"><Button size="sm">Join</Button></Link>
+            </div>
+          )}
+          <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setOpen(o => !o)} aria-label="Menu" aria-expanded={open}>
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </Button>
+        </div>
+      </div>
+
+      {open && (
+        <div className="border-t border-border bg-background px-4 py-2 md:hidden">
+          <form onSubmit={e => { e.preventDefault(); navigate(`/library?q=${encodeURIComponent(q)}`) }} className="mb-2">
+            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search books" aria-label="Search books"
+              className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm" />
+          </form>
+          {[...nav, { to: '/groups', label: 'Groups', icon: Users }, { to: '/map', label: 'Reader map', icon: Compass }, { to: '/quotes', label: 'Quotes', icon: BookOpen }, { to: '/research-papers', label: 'Research', icon: BookOpen }].map(n => (
+            <NavLink key={n.to} to={n.to} className="flex items-center gap-2 rounded-md px-2 py-2.5 text-sm hover:bg-secondary">
+              <n.icon className="h-4 w-4" /> {n.label}
+            </NavLink>
+          ))}
+        </div>
+      )}
+    </header>
+  )
+}
+
+export function Footer() {
+  const cols = [
+    { title: 'Read', links: [['Library', '/library'], ['Genres', '/genres'], ['Authors', '/authors'], ['Quotes', '/quotes'], ['Stories', '/stories']] },
+    { title: 'Community', links: [['Social feed', '/social'], ['Groups', '/groups'], ['Reader map', '/map'], ['Events', '/events'], ['Guidelines', '/community-guidelines']] },
+    { title: 'Writing', links: [['Articles', '/articles'], ['Write', '/articles/write'], ['Research', '/research-papers'], ['Submit research', '/research-papers/submit']] },
+    { title: 'About', links: [['About Sam', '/about'], ['Help centre', '/help-center'], ['Feedback', '/feedback'], ['Privacy', '/privacy'], ['Cookie policy', '/cookie-policy']] },
+  ]
+  return (
+    <footer className="mt-16 border-t border-border bg-secondary/30">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
+        {cols.map(c => (
+          <div key={c.title}>
+            <h3 className="mb-3 font-serif text-sm font-semibold">{c.title}</h3>
+            <ul className="space-y-1.5">
+              {c.links.map(([label, to]) => (
+                <li key={to}><Link to={to} className="text-sm text-muted-foreground hover:text-foreground">{label}</Link></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="border-t border-border px-4 py-4">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 text-xs text-muted-foreground sm:flex-row">
+          <p>Sam — an independent, open rebuild. Not affiliated with any other reading platform.</p>
+          <p>Content shown is sample data for development.</p>
+        </div>
+      </div>
+    </footer>
+  )
+}
+
+export function Layout({ children }: { children?: React.ReactNode }) {
+  const { pathname } = useLocation()
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  return (
+    <div className="flex min-h-screen flex-col">
+      <a href="#main" className="skip-link">Skip to content</a>
+      <Header />
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+        {children}
+      </main>
+      <Footer />
+    </div>
+  )
+}

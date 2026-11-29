@@ -1,0 +1,32 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Button, Card, Field, Input, useToast } from '@/components/ui'
+import { api } from '@/lib/api'
+
+export default function ResetPassword() {
+  const [email, setEmail] = useState('')
+  const [msg, setMsg] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const { push } = useToast()
+  async function submit(e: React.FormEvent) {
+    e.preventDefault(); setErr(''); setMsg(''); setBusy(true)
+    try { const m = await api.resetPassword(email); setMsg(String(m)); push('Request submitted.') }
+    catch (e: any) { setErr(e.message) } finally { setBusy(false) }
+  }
+  return (
+    <div className="mx-auto max-w-md py-10">
+      <h1 className="text-2xl">Reset your password</h1>
+      <p className="mt-1 text-sm text-muted-foreground">We will send a reset link if the address has an account.</p>
+      <Card className="mt-5 p-6">
+        <form onSubmit={submit}>
+          <Field label="Email" htmlFor="em"><Input id="em" type="email" required value={email} onChange={e => setEmail(e.target.value)} /></Field>
+          {msg && <p className="mb-3 rounded-md bg-accent px-3 py-2 text-sm text-accent-foreground">{msg}</p>}
+          {err && <p className="mb-3 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">{err}</p>}
+          <Button type="submit" className="w-full" loading={busy}>Send reset link</Button>
+        </form>
+        <p className="mt-4 text-center text-xs"><Link to="/signin" className="text-primary hover:underline">Back to sign in</Link></p>
+      </Card>
+    </div>
+  )
+}

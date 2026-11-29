@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Redirecting…</title>
+    <script>
+      (function () {
+        var base = '/sam';
+        var pathname = window.location.pathname;
+        var route = pathname.indexOf(base) === 0 ? pathname.slice(base.length) : pathname;
+        if (!route || route.charAt(0) !== '/') route = '/' + route;
+        var target = base + '/?p=' + encodeURIComponent(route + window.location.search + window.location.hash);
+        window.location.replace(target);
+      })();
+    </script>
+  </head>
+  <body>
+    <p>Redirecting to Sam…</p>
+  </body>
+</html>

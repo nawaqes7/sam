@@ -4,6 +4,7 @@ import path from 'node:path'
 
 export default defineConfig({
   plugins: [react()],
+  base: '/sam/',
   resolve: { alias: { '@': path.resolve(__dirname, './src') } },
   server: { port: 5173, host: true },
   build: { outDir: 'dist', sourcemap: false },

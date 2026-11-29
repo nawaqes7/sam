@@ -48,7 +48,7 @@ export interface DB {
 
 const defaultSettings = (user_id: string): Settings => ({
   user_id, theme: 'system', email_notifications: true, push_notifications: false,
-  show_location: true, show_shelf: true, language: 'en', reading_goal: 24,
+  show_location: true, show_shelf: true, language: 'ar', reading_goal: 24,
 })
 
 function fresh(): DB {
@@ -98,7 +98,7 @@ function fresh(): DB {
     ['u_aarav', 'u_meera'], ['u_meera', 'u_aarav'], ['u_daniel', 'u_lena'], ['u_sara', 'u_meera'], ['u_yuki', 'u_lena'],
   ]
   follows.forEach(([a, b]) => db.follows.push({ follower_id: a, following_id: b, created_at: now }))
-  db.comments.push({ id: 'c_seed1', post_id: 'p1', user_id: 'u_aarav', content: 'The next line is the one that gets me: “nothing is more wretched than a man who goes round and round everything.”', created_at: new Date(Date.now() - 36e5).toISOString() })
+  db.comments.push({ id: 'c_seed1', post_id: 'p1', user_id: 'u_aarav', content: 'السطر التالي هو ما يؤثر فيّ: «ما من شيء أشقى من إنسان يدور حول كل شيء مرارًا وتكرارًا».', created_at: new Date(Date.now() - 36e5).toISOString() })
   db.likes.push({ id: 'l_seed1', post_id: 'p1', user_id: 'u_aarav' }, { id: 'l_seed2', post_id: 'p2', user_id: 'u_meera' })
   return db
 }
@@ -148,9 +148,9 @@ export const mockApi = {
     await delay()
     const db = loadDB()
     const email = input.email.trim().toLowerCase()
-    if (db.credentials.some(c => c.email === email)) throw new Error('An account with this email already exists.')
-    if (db.profiles.some(p => p.username.toLowerCase() === input.username.toLowerCase())) throw new Error('That username is taken.')
-    if (input.password.length < 6) throw new Error('Password must be at least 6 characters.')
+    if (db.credentials.some(c => c.email === email)) throw new Error('يوجد حساب مسجّل بهذا البريد الإلكتروني بالفعل.')
+    if (db.profiles.some(p => p.username.toLowerCase() === input.username.toLowerCase())) throw new Error('اسم المستخدم مستخدم بالفعل.')
+    if (input.password.length < 6) throw new Error('يجب ألا تقل كلمة المرور عن 6 أحرف.')
     const id = uid('u')
     const profile: Profile = {
       id, username: input.username.toLowerCase(), display_name: input.display_name.trim(),
@@ -159,7 +159,7 @@ export const mockApi = {
     db.profiles.push(profile)
     db.credentials.push({ user_id: id, email, password: input.password })
     db.settings.push(defaultSettings(id))
-    pushNotification(db, { user_id: id, type: 'system', title: 'Welcome to Sam', body: 'Add three books to your shelf to get started.', link: '/library' })
+    pushNotification(db, { user_id: id, type: 'system', title: 'أهلًا بك في صُحبة', body: 'أضف ثلاثة كتب إلى رفك لتبدأ رحلتك.', link: '/library' })
     persist(); setSession(id)
     return profile
   },
@@ -167,7 +167,7 @@ export const mockApi = {
     await delay()
     const db = loadDB()
     const cred = one(db.credentials, c => c.email === email.trim().toLowerCase() && c.password === password)
-    if (!cred) throw new Error('Email or password is incorrect.')
+    if (!cred) throw new Error('البريد الإلكتروني أو كلمة المرور غير صحيحة.')
     setSession(cred.user_id)
     return one(db.profiles, p => p.id === cred.user_id)
   },
@@ -178,17 +178,17 @@ export const mockApi = {
     return one(loadDB().profiles, p => p.id === id)
   },
   async updatePassword(current: string, next: string) {
-    const db = loadDB(); const id = getSession(); if (!id) throw new Error('Not signed in.')
+    const db = loadDB(); const id = getSession(); if (!id) throw new Error('سجّل الدخول أولًا.')
     const cred = db.credentials.find(c => c.user_id === id)
-    if (!cred) throw new Error('This demo account has no password on file.')
-    if (cred.password !== current) throw new Error('Current password is incorrect.')
-    if (next.length < 6) throw new Error('New password must be at least 6 characters.')
+    if (!cred) throw new Error('لا توجد كلمة مرور محفوظة لهذا الحساب التجريبي.')
+    if (cred.password !== current) throw new Error('كلمة المرور الحالية غير صحيحة.')
+    if (next.length < 6) throw new Error('يجب ألا تقل كلمة المرور الجديدة عن 6 أحرف.')
     cred.password = next; persist()
   },
   async resetPassword(email: string) {
     const db = loadDB()
-    if (!db.credentials.some(c => c.email === email.trim().toLowerCase())) throw new Error('No account found for that email.')
-    return 'Reset link queued. In mock mode no email is actually sent — sign in with your existing password instead.'
+    if (!db.credentials.some(c => c.email === email.trim().toLowerCase())) throw new Error('لم نعثر على حساب مرتبط بهذا البريد الإلكتروني.')
+    return 'تم إعداد رابط الاستعادة. في الوضع التجريبي لا يُرسل بريد فعلي؛ سجّل الدخول بكلمة المرور الحالية.'
   },
 
   /* ---------------------------- profiles --------------------------- */
@@ -198,17 +198,17 @@ export const mockApi = {
     return one(db.profiles, p => p.id === idOrUsername || p.username === idOrUsername)
   },
   async updateProfile(patch: Partial<Profile>) {
-    const db = loadDB(); const id = getSession(); if (!id) throw new Error('Not signed in.')
+    const db = loadDB(); const id = getSession(); if (!id) throw new Error('سجّل الدخول أولًا.')
     const p = db.profiles.find(x => x.id === id)!; Object.assign(p, patch); persist(); return p
   },
   async getSettings(): Promise<Settings> {
-    const db = loadDB(); const id = getSession(); if (!id) throw new Error('Not signed in.')
+    const db = loadDB(); const id = getSession(); if (!id) throw new Error('سجّل الدخول أولًا.')
     let s = db.settings.find(x => x.user_id === id)
     if (!s) { s = defaultSettings(id); db.settings.push(s); persist() }
     return s
   },
   async updateSettings(patch: Partial<Settings>) {
-    const db = loadDB(); const id = getSession(); if (!id) throw new Error('Not signed in.')
+    const db = loadDB(); const id = getSession(); if (!id) throw new Error('سجّل الدخول أولًا.')
     let s = db.settings.find(x => x.user_id === id)
     if (!s) { s = defaultSettings(id); db.settings.push(s) }
     Object.assign(s, patch); persist(); return s
@@ -291,8 +291,8 @@ export const mockApi = {
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
   },
   async createPost(input: { content: string; book_id?: string | null; group_id?: string | null }) {
-    const db = loadDB(); const id = getSession(); if (!id) throw new Error('Sign in to post.')
-    if (!input.content.trim()) throw new Error('Write something first.')
+    const db = loadDB(); const id = getSession(); if (!id) throw new Error('سجّل الدخول لنشر منشور.')
+    if (!input.content.trim()) throw new Error('اكتب شيئًا قبل النشر.')
     const post: Post = { id: uid('p'), user_id: id, book_id: input.book_id || null, group_id: input.group_id || null, content: input.content.trim(), created_at: new Date().toISOString() }
     db.posts.unshift(post); persist(); return post
   },
@@ -300,7 +300,7 @@ export const mockApi = {
     const db = loadDB(); const me = getSession()
     const p = db.posts.find(x => x.id === postId); if (!p) return
     const profile = db.profiles.find(x => x.id === me)
-    if (p.user_id !== me && profile?.role !== 'admin') throw new Error('You can only delete your own posts.')
+    if (p.user_id !== me && profile?.role !== 'admin') throw new Error('يمكنك حذف منشوراتك فقط.')
     db.posts = db.posts.filter(x => x.id !== postId)
     db.comments = db.comments.filter(c => c.post_id !== postId)
     db.likes = db.likes.filter(l => l.post_id !== postId)
@@ -310,13 +310,13 @@ export const mockApi = {
     return eq(loadDB().comments, c => c.post_id === postId).sort((a, b) => a.created_at.localeCompare(b.created_at))
   },
   async addComment(postId: string, content: string) {
-    const db = loadDB(); const id = getSession(); if (!id) throw new Error('Sign in to comment.')
+    const db = loadDB(); const id = getSession(); if (!id) throw new Error('سجّل الدخول لإضافة تعليق.')
     const c: Comment = { id: uid('c'), post_id: postId, user_id: id, content: content.trim(), created_at: new Date().toISOString() }
     db.comments.push(c)
     const post = db.posts.find(p => p.id === postId)
     if (post && post.user_id !== id) {
       const actor = db.profiles.find(p => p.id === id)
-      pushNotification(db, { user_id: post.user_id, type: 'comment', actor_id: id, title: `${actor?.display_name || 'Someone'} commented on your post`, body: content.slice(0, 90), link: '/social' })
+      pushNotification(db, { user_id: post.user_id, type: 'comment', actor_id: id, title: `${actor?.display_name || 'أحد القرّاء'} علّق على منشورك`, body: content.slice(0, 90), link: '/social' })
     }
     persist(); return c
   },
@@ -324,7 +324,7 @@ export const mockApi = {
     const db = loadDB(); db.comments = db.comments.filter(c => c.id !== id); persist()
   },
   async toggleLike(postId: string) {
-    const db = loadDB(); const id = getSession(); if (!id) throw new Error('Sign in to like posts.')
+    const db = loadDB(); const id = getSession(); if (!id) throw new Error('سجّل الدخول للإعجاب بالمنشورات.')
     const existing = db.likes.find(l => l.post_id === postId && l.user_id === id)
     if (existing) db.likes = db.likes.filter(l => l !== existing)
     else {
@@ -332,7 +332,7 @@ export const mockApi = {
       const post = db.posts.find(p => p.id === postId)
       if (post && post.user_id !== id) {
         const actor = db.profiles.find(p => p.id === id)
-        pushNotification(db, { user_id: post.user_id, type: 'like', actor_id: id, title: `${actor?.display_name || 'Someone'} liked your post`, link: '/social' })
+        pushNotification(db, { user_id: post.user_id, type: 'like', actor_id: id, title: `${actor?.display_name || 'أحد القرّاء'} أعجبه منشورك`, link: '/social' })
       }
     }
     persist()
@@ -343,14 +343,14 @@ export const mockApi = {
   /* ---------------------------- follows ---------------------------- */
   async isFollowing(a: string, b: string) { return Boolean(one(loadDB().follows, f => f.follower_id === a && f.following_id === b)) },
   async toggleFollow(targetId: string) {
-    const db = loadDB(); const me = getSession(); if (!me) throw new Error('Sign in to follow readers.')
-    if (me === targetId) throw new Error('You cannot follow yourself.')
+    const db = loadDB(); const me = getSession(); if (!me) throw new Error('سجّل الدخول لمتابعة القرّاء.')
+    if (me === targetId) throw new Error('لا يمكنك متابعة حسابك الشخصي.')
     const existing = db.follows.find(f => f.follower_id === me && f.following_id === targetId)
     if (existing) db.follows = db.follows.filter(f => f !== existing)
     else {
       db.follows.push({ follower_id: me, following_id: targetId, created_at: new Date().toISOString() })
       const actor = db.profiles.find(p => p.id === me)
-      pushNotification(db, { user_id: targetId, type: 'follow', actor_id: me, title: `${actor?.display_name || 'A reader'} started following you`, link: `/reader/${me}` })
+      pushNotification(db, { user_id: targetId, type: 'follow', actor_id: me, title: `${actor?.display_name || 'قارئ'} بدأ بمتابعتك`, link: `/reader/${me}` })
     }
     persist(); return !existing
   },
@@ -366,10 +366,10 @@ export const mockApi = {
   },
   async getArticle(slugOrId: string): Promise<Article | null> { return one(loadDB().articles, a => a.slug === slugOrId || a.id === slugOrId) },
   async saveArticle(input: Partial<Article> & { title: string; content: string }) {
-    const db = loadDB(); const me = getSession(); if (!me) throw new Error('Sign in to write.')
+    const db = loadDB(); const me = getSession(); if (!me) throw new Error('سجّل الدخول للكتابة.')
     if (input.id) {
-      const a = db.articles.find(x => x.id === input.id); if (!a) throw new Error('Article not found.')
-      if (a.author_id !== me) throw new Error('You can only edit your own articles.')
+      const a = db.articles.find(x => x.id === input.id); if (!a) throw new Error('لم يُعثر على المقال.')
+      if (a.author_id !== me) throw new Error('يمكنك تعديل مقالاتك فقط.')
       Object.assign(a, input, { slug: input.slug || slugify(input.title) })
       if (input.status === 'published' && !a.published_at) a.published_at = new Date().toISOString()
       persist(); return a
@@ -386,7 +386,7 @@ export const mockApi = {
     const db = loadDB(); const me = getSession()
     const a = db.articles.find(x => x.id === id)
     if (!a) return
-    if (a.author_id !== me && db.profiles.find(p => p.id === me)?.role !== 'admin') throw new Error('Not your article.')
+    if (a.author_id !== me && db.profiles.find(p => p.id === me)?.role !== 'admin') throw new Error('لا تملك صلاحية تعديل هذا المقال.')
     db.articles = db.articles.filter(x => x.id !== id); persist()
   },
   async viewArticle(id: string) { const db = loadDB(); const a = db.articles.find(x => x.id === id); if (a) { a.views += 1; persist() } },
@@ -395,20 +395,20 @@ export const mockApi = {
   async listGroups(): Promise<Group[]> { return [...loadDB().groups] },
   async getGroup(idOrSlug: string) { const db = loadDB(); return one(db.groups, g => g.id === idOrSlug || g.slug === idOrSlug) },
   async createGroup(input: { name: string; description: string; book_id?: string | null; privacy?: 'public' | 'private' }) {
-    const db = loadDB(); const me = getSession(); if (!me) throw new Error('Sign in to create a group.')
+    const db = loadDB(); const me = getSession(); if (!me) throw new Error('سجّل الدخول لإنشاء مجموعة.')
     const g: Group = { id: uid('g'), name: input.name.trim(), slug: slugify(input.name), description: input.description.trim(), book_id: input.book_id || null, owner_id: me, created_at: new Date().toISOString(), privacy: input.privacy || 'public' }
-    if (db.groups.some(x => x.slug === g.slug)) throw new Error('A group with that name already exists.')
+    if (db.groups.some(x => x.slug === g.slug)) throw new Error('توجد مجموعة بهذا الاسم بالفعل.')
     db.groups.push(g); db.group_members.push({ group_id: g.id, user_id: me, role: 'owner', joined_at: new Date().toISOString() })
     persist(); return g
   },
   async listGroupMembers(groupId: string) { const db = loadDB(); return eq(db.group_members, m => m.group_id === groupId).map(m => db.profiles.find(p => p.id === m.user_id)!).filter(Boolean) },
   async isMember(groupId: string, userId: string) { return Boolean(one(loadDB().group_members, m => m.group_id === groupId && m.user_id === userId)) },
   async toggleMembership(groupId: string) {
-    const db = loadDB(); const me = getSession(); if (!me) throw new Error('Sign in first.')
+    const db = loadDB(); const me = getSession(); if (!me) throw new Error('سجّل الدخول أولًا.')
     const existing = db.group_members.find(m => m.group_id === groupId && m.user_id === me)
     if (existing) {
       const g = db.groups.find(x => x.id === groupId)
-      if (g?.owner_id === me) throw new Error('The owner cannot leave their own group.')
+      if (g?.owner_id === me) throw new Error('لا يمكن لمالك المجموعة مغادرتها.')
       db.group_members = db.group_members.filter(m => m !== existing)
     } else {
       db.group_members.push({ group_id: groupId, user_id: me, role: 'member', joined_at: new Date().toISOString() })
@@ -419,7 +419,7 @@ export const mockApi = {
   /* ----------------------- quotes / stories ----------------------- */
   async listQuotes(): Promise<Quote[]> { return [...loadDB().quotes].sort((a, b) => b.created_at.localeCompare(a.created_at)) },
   async addQuote(input: { text: string; author: string; book_title?: string }) {
-    const db = loadDB(); const me = getSession(); if (!me) throw new Error('Sign in to save a quote.')
+    const db = loadDB(); const me = getSession(); if (!me) throw new Error('سجّل الدخول لحفظ اقتباس.')
     const q: Quote = { id: uid('q'), ...input, added_by: me, created_at: new Date().toISOString() }
     db.quotes.unshift(q); persist(); return q
   },
@@ -427,9 +427,9 @@ export const mockApi = {
   async listStories(): Promise<Story[]> { return [...loadDB().stories] },
   async getStory(slug: string) { return one(loadDB().stories, s => s.slug === slug) },
   async createStory(input: { title: string; summary: string; genre: string; body: string }) {
-    const db = loadDB(); const me = getSession(); if (!me) throw new Error('Sign in to publish a story.')
+    const db = loadDB(); const me = getSession(); if (!me) throw new Error('سجّل الدخول لنشر قصة.')
     const id = uid('s')
-    const story: Story = { id, title: input.title, slug: slugify(input.title), summary: input.summary, genre: input.genre, author_id: me, created_at: new Date().toISOString(), parts: [{ id: uid('p'), title: 'Part One', body: input.body }] }
+    const story: Story = { id, title: input.title, slug: slugify(input.title), summary: input.summary, genre: input.genre, author_id: me, created_at: new Date().toISOString(), parts: [{ id: uid('p'), title: 'الجزء الأول', body: input.body }] }
     db.stories.unshift(story); persist(); return story
   },
 
@@ -463,8 +463,8 @@ export const mockApi = {
     return eq(db.conversations, c => c.participants.includes(me)).sort((a, b) => b.last_message_at.localeCompare(a.last_message_at))
   },
   async getOrCreateConversation(otherId: string) {
-    const db = loadDB(); const me = getSession(); if (!me) throw new Error('Sign in to message.')
-    if (me === otherId) throw new Error('You cannot message yourself.')
+    const db = loadDB(); const me = getSession(); if (!me) throw new Error('سجّل الدخول لإرسال رسالة.')
+    if (me === otherId) throw new Error('لا يمكنك مراسلة نفسك.')
     const found = db.conversations.find(c => c.participants.length === 2 && c.participants.includes(me) && c.participants.includes(otherId))
     if (found) return found
     const c: Conversation = { id: uid('cv'), participants: [me, otherId], last_message_at: new Date().toISOString() }
@@ -474,7 +474,7 @@ export const mockApi = {
     return eq(loadDB().messages, m => m.conversation_id === conversationId).sort((a, b) => a.created_at.localeCompare(b.created_at))
   },
   async sendMessage(conversationId: string, content: string) {
-    const db = loadDB(); const me = getSession(); if (!me) throw new Error('Sign in to message.')
+    const db = loadDB(); const me = getSession(); if (!me) throw new Error('سجّل الدخول لإرسال رسالة.')
     const msg: Message = { id: uid('m'), conversation_id: conversationId, sender_id: me, content: content.trim(), created_at: new Date().toISOString(), read: false }
     db.messages.push(msg)
     const conv = db.conversations.find(c => c.id === conversationId)
@@ -482,7 +482,7 @@ export const mockApi = {
     const other = conv?.participants.find(p => p !== me)
     if (other) {
       const actor = db.profiles.find(p => p.id === me)
-      pushNotification(db, { user_id: other, type: 'message', actor_id: me, title: `New message from ${actor?.display_name || 'a reader'}`, body: content.slice(0, 80), link: '/messages' })
+      pushNotification(db, { user_id: other, type: 'message', actor_id: me, title: `رسالة جديدة من ${actor?.display_name || 'قارئ'}`, body: content.slice(0, 80), link: '/messages' })
     }
     persist(); return msg
   },
@@ -490,7 +490,7 @@ export const mockApi = {
   /* ---------------------------- feedback -------------------------- */
   async sendFeedback(input: { subject: string; message: string; email?: string }) {
     const db = loadDB(); const me = getSession()
-    if (!input.subject.trim() || !input.message.trim()) throw new Error('Subject and message are required.')
+    if (!input.subject.trim() || !input.message.trim()) throw new Error('يرجى إدخال الموضوع والرسالة.')
     db.feedback.unshift({ id: uid('f'), user_id: me, email: input.email, subject: input.subject, message: input.message, created_at: new Date().toISOString() })
     persist()
   },
@@ -508,12 +508,12 @@ export const mockApi = {
   },
   async adminSetRole(userId: string, role: Profile['role']) {
     const db = loadDB(); const me = db.profiles.find(p => p.id === getSession())
-    if (me?.role !== 'admin') throw new Error('Admins only.')
+    if (me?.role !== 'admin') throw new Error('هذا الإجراء متاح للمشرفين فقط.')
     const p = db.profiles.find(x => x.id === userId); if (p) { p.role = role; persist() }
   },
   async adminApproveResearch(id: string) {
     const db = loadDB(); const me = db.profiles.find(p => p.id === getSession())
-    if (me?.role !== 'admin') throw new Error('Admins only.')
+    if (me?.role !== 'admin') throw new Error('هذا الإجراء متاح للمشرفين فقط.')
     const r = db.research.find(x => x.id === id); if (r) { r.status = 'approved'; persist() }
   },
 }

@@ -6,7 +6,7 @@ import { BookCover } from '@/components/book'
 import { api } from '@/lib/api'
 import { useAuth } from '@/context/AuthContext'
 import type { Article, Book, Notification, ShelfItem } from '@/lib/types'
-import { timeAgo } from '@/lib/slug'
+import { formatNumber, timeAgo } from '@/lib/slug'
 
 export default function Dashboard() {
   const { user } = useAuth()
@@ -27,7 +27,7 @@ export default function Dashboard() {
     api.following(user.id).then(f => setFollowing(f.length))
   }, [user?.id])
 
-  if (!user || !shelf) return <Spinner label="Loading dashboard" />
+  if (!user || !shelf) return <Spinner label="جارٍ تحميل لوحة المعلومات" />
   const reading = shelf.filter(s => s.status === 'reading')
   const finished = shelf.filter(s => s.status === 'finished')
   const bookOf = (id: string) => books.find(b => b.id === id)
@@ -41,10 +41,10 @@ export default function Dashboard() {
         <div className="flex-1">
           <h1 className="text-2xl">{user.display_name}</h1>
           <p className="text-sm text-muted-foreground">@{user.username}{user.city ? ` · ${user.city}, ${user.country}` : ''}</p>
-          <p className="mt-2 max-w-xl text-sm text-muted-foreground">{user.bio || 'No bio yet — add one in settings.'}</p>
+          <p className="mt-2 max-w-xl text-sm text-muted-foreground">{user.bio || 'لا توجد نبذة بعد — أضفها من الإعدادات.'}</p>
         </div>
         <div className="flex gap-4 text-center">
-          {[['Finished', finished.length], ['Reading', reading.length], ['Followers', followers], ['Following', following]].map(([l, n]) => (
+          {[['أنهيتها', finished.length], ['أقرأها الآن', reading.length], ['المتابعون', followers], ['أتابعهم', following]].map(([l, n]) => (
             <div key={String(l)}><p className="font-serif text-xl">{n as number}</p><p className="text-[11px] uppercase tracking-wider text-muted-foreground">{l}</p></div>
           ))}
         </div>
@@ -52,9 +52,9 @@ export default function Dashboard() {
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <div>
-          <SectionTitle action={<Link to="/bookshelf" className="text-sm text-primary hover:underline">Full shelf</Link>}>Currently reading</SectionTitle>
+          <SectionTitle action={<Link to="/bookshelf" className="text-sm text-primary hover:underline">رفّي كاملًا</Link>}>أقرأها حاليًا</SectionTitle>
           {reading.length === 0 ? (
-            <Card className="p-6 text-sm text-muted-foreground">Nothing in progress. <Link to="/library" className="text-primary hover:underline">Pick something up</Link>.</Card>
+            <Card className="p-6 text-sm text-muted-foreground">لا شيء قيد القراءة حاليًا. <Link to="/library" className="text-primary hover:underline">اختر كتابًا لتبدأ</Link>.</Card>
           ) : (
             <div className="space-y-3">
               {reading.map(s => {
@@ -65,7 +65,7 @@ export default function Dashboard() {
                     <div className="min-w-0 flex-1">
                       <Link to={`/book/${b.id}`} className="truncate font-serif text-sm hover:text-primary">{b.title}</Link>
                       <p className="text-[11px] text-muted-foreground">{b.author}</p>
-                      <div className="mt-1.5 flex items-center gap-2"><Progress value={s.progress} className="h-1.5" /><span className="text-[11px] text-muted-foreground">{s.progress}%</span></div>
+                      <div className="mt-1.5 flex items-center gap-2"><Progress value={s.progress} className="h-1.5" /><span className="text-[11px] text-muted-foreground">{formatNumber(s.progress)}%</span></div>
                     </div>
                   </Card>
                 )
@@ -73,18 +73,18 @@ export default function Dashboard() {
             </div>
           )}
 
-          <SectionTitle action={<Link to="/articles/my" className="text-sm text-primary hover:underline">Manage</Link>}><span className="mt-8 block">Your writing</span></SectionTitle>
+          <SectionTitle action={<Link to="/articles/my" className="text-sm text-primary hover:underline">إدارة</Link>}><span className="mt-8 block">كتاباتي</span></SectionTitle>
           {articles.length === 0 ? (
-            <Card className="p-6 text-sm text-muted-foreground">You have not written anything yet. <Link to="/articles/write" className="text-primary hover:underline">Start a draft</Link>.</Card>
+            <Card className="p-6 text-sm text-muted-foreground">لم تكتب أي شيء بعد. <Link to="/articles/write" className="text-primary hover:underline">ابدأ مسودة</Link>.</Card>
           ) : (
             <div className="space-y-2">
               {articles.slice(0, 4).map(a => (
                 <Card key={a.id} className="flex items-center justify-between gap-3 p-3">
                   <div className="min-w-0">
                     <Link to={`/articles/${a.slug}`} className="block truncate text-sm font-medium hover:text-primary">{a.title}</Link>
-                    <p className="text-[11px] text-muted-foreground">{a.views} views · {timeAgo(a.created_at)}</p>
+                    <p className="text-[11px] text-muted-foreground">{formatNumber(a.views)} مشاهدة · {timeAgo(a.created_at)}</p>
                   </div>
-                  <Badge variant={a.status === 'published' ? 'success' : 'outline'}>{a.status}</Badge>
+                  <Badge variant={a.status === 'published' ? 'success' : 'outline'}>{a.status === 'published' ? 'منشور' : a.status === 'draft' ? 'مسودة' : a.status}</Badge>
                 </Card>
               ))}
             </div>
@@ -92,9 +92,9 @@ export default function Dashboard() {
         </div>
 
         <aside>
-          <SectionTitle action={<Link to="/notifications" className="text-sm text-primary hover:underline">All</Link>}>Recent activity</SectionTitle>
+          <SectionTitle action={<Link to="/notifications" className="text-sm text-primary hover:underline">عرض الكل</Link>}>النشاط الأخير</SectionTitle>
           <Card className="divide-y divide-border">
-            {notes.length === 0 && <p className="p-4 text-sm text-muted-foreground">No notifications yet.</p>}
+            {notes.length === 0 && <p className="p-4 text-sm text-muted-foreground">لا توجد إشعارات بعد.</p>}
             {notes.slice(0, 6).map(n => (
               <div key={n.id} className="flex items-start gap-2 p-3">
                 <Bell className="mt-0.5 h-3.5 w-3.5 text-muted-foreground" />
@@ -107,9 +107,9 @@ export default function Dashboard() {
             ))}
           </Card>
           <div className="mt-4 grid gap-2">
-            <Link to="/articles/write"><Button variant="outline" className="w-full justify-start"><PenLine className="h-4 w-4" /> Write something</Button></Link>
-            <Link to="/groups"><Button variant="outline" className="w-full justify-start"><Users className="h-4 w-4" /> Find a group</Button></Link>
-            <Link to="/reading-stats"><Button variant="outline" className="w-full justify-start"><BookOpen className="h-4 w-4" /> Reading stats</Button></Link>
+            <Link to="/articles/write"><Button variant="outline" className="w-full justify-start"><PenLine className="h-4 w-4" /> اكتب شيئًا</Button></Link>
+            <Link to="/groups"><Button variant="outline" className="w-full justify-start"><Users className="h-4 w-4" /> ابحث عن مجموعة</Button></Link>
+            <Link to="/reading-stats"><Button variant="outline" className="w-full justify-start"><BookOpen className="h-4 w-4" /> إحصاءات القراءة</Button></Link>
           </div>
         </aside>
       </div>

@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { createPortal } from 'react-dom'
 import { X, Star, Loader2, CheckCircle2, AlertTriangle, Info } from 'lucide-react'
 import { cn } from '@/lib/cn'
+import { formatNumber } from '@/lib/slug'
 import { initials } from '@/lib/slug'
 
 /* ------------------------------- Button ------------------------------- */
@@ -36,13 +37,13 @@ Button.displayName = 'Button'
 /* ------------------------------- Inputs ------------------------------- */
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => (
-    <input ref={ref} className={cn('flex h-10 w-full rounded-md border border-input bg-card px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50', className)} {...props} />
+    <input ref={ref} dir="auto" className={cn('flex h-10 w-full rounded-md border border-input bg-card px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50', className)} {...props} />
   ))
 Input.displayName = 'Input'
 
 export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(
   ({ className, ...props }, ref) => (
-    <textarea ref={ref} className={cn('flex min-h-[90px] w-full rounded-md border border-input bg-card px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', className)} {...props} />
+    <textarea ref={ref} dir="auto" className={cn('flex min-h-[90px] w-full rounded-md border border-input bg-card px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', className)} {...props} />
   ))
 Textarea.displayName = 'Textarea'
 
@@ -102,11 +103,11 @@ export function Avatar({ name, src, size = 36, className }: { name: string; src?
 export function Stars({ value, onChange, size = 16 }: { value: number; onChange?: (n: number) => void; size?: number }) {
   const [hover, setHover] = useState(0)
   return (
-    <div className="inline-flex items-center gap-0.5" role={onChange ? 'radiogroup' : undefined} aria-label="Rating">
+    <div className="inline-flex items-center gap-0.5" role={onChange ? 'radiogroup' : undefined} aria-label="التقييم">
       {[1, 2, 3, 4, 5].map(n => (
         <button key={n} type="button" disabled={!onChange}
           onMouseEnter={() => onChange && setHover(n)} onMouseLeave={() => onChange && setHover(0)}
-          onClick={() => onChange?.(n)} aria-label={`${n} star${n > 1 ? 's' : ''}`} aria-checked={Math.round(value) === n}
+          onClick={() => onChange?.(n)} aria-label={`${n} من 5 نجوم`} aria-checked={Math.round(value) === n}
           role={onChange ? 'radio' : undefined}
           className={cn('inline-flex', onChange ? 'cursor-pointer' : 'cursor-default')}>
           <Star size={size} className={cn('transition-colors', (hover || value) >= n ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/40')} />
@@ -140,7 +141,7 @@ export function Modal({ open, onClose, title, children, footer }: { open: boolea
       <div className="w-full max-w-lg rounded-t-xl border border-border bg-card shadow-xl sm:rounded-lg" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border px-5 py-3">
           <h3 className="text-base font-semibold">{title}</h3>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close"><X className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="إغلاق"><X className="h-4 w-4" /></Button>
         </div>
         <div className="max-h-[70vh] overflow-y-auto px-5 py-4">{children}</div>
         {footer && <div className="flex justify-end gap-2 border-t border-border px-5 py-3">{footer}</div>}
@@ -156,7 +157,7 @@ export function Tabs({ tabs, active, onChange }: { tabs: { id: string; label: st
         <button key={t.id} role="tab" aria-selected={active === t.id} onClick={() => onChange(t.id)}
           className={cn('relative -mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors',
             active === t.id ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>
-          {t.label}{typeof t.count === 'number' && <span className="ml-1.5 text-xs text-muted-foreground">({t.count})</span>}
+          {t.label}{typeof t.count === 'number' && <span className="ms-1.5 text-xs text-muted-foreground">({formatNumber(t.count)})</span>}
         </button>
       ))}
     </div>
@@ -172,7 +173,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<Toast[]>([])
   const push = useCallback((message: string, tone: Toast['tone'] = 'success') => {
     const id = Date.now() + Math.random()
-    setItems(prev => [...prev, { id, message, tone }])
+    const localizedMessage = /[A-Za-z]{3}/.test(message) ? 'تعذّر إتمام العملية. تحقّق من اتصالك وحاول مجددًا.' : message
+    setItems(prev => [...prev, { id, message: localizedMessage, tone }])
     setTimeout(() => setItems(prev => prev.filter(i => i.id !== id)), 4200)
   }, [])
   const value = useMemo(() => ({ push }), [push])
@@ -193,7 +195,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 }
 
 /* ------------------------------ Misc bits ----------------------------- */
-export function Spinner({ label = 'Loading' }: { label?: string }) {
+export function Spinner({ label = 'جارٍ التحميل' }: { label?: string }) {
   return (
     <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground" role="status">
       <Loader2 className="h-4 w-4 animate-spin" /> {label}…

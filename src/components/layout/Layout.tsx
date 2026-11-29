@@ -5,12 +5,13 @@ import { Avatar, Button, useToast } from '@/components/ui'
 import { useAuth } from '@/context/AuthContext'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/cn'
+import { formatNumber } from '@/lib/slug'
 
 const nav = [
-  { to: '/library', label: 'Library', icon: BookOpen },
-  { to: '/social', label: 'Social', icon: Users },
-  { to: '/articles', label: 'Writing', icon: PenLine },
-  { to: '/discovery', label: 'Discovery', icon: Compass },
+  { to: '/library', label: 'المكتبة', icon: BookOpen },
+  { to: '/social', label: 'المجتمع', icon: Users },
+  { to: '/articles', label: 'الكتابة', icon: PenLine },
+  { to: '/discovery', label: 'استكشف', icon: Compass },
 ]
 
 function ThemeToggle() {
@@ -20,7 +21,7 @@ function ThemeToggle() {
     try { localStorage.setItem('sam-theme', dark ? 'dark' : 'light') } catch { /* ignore */ }
   }, [dark])
   return (
-    <Button variant="ghost" size="icon" onClick={() => setDark(d => !d)} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}>
+    <Button variant="ghost" size="icon" onClick={() => setDark(d => !d)} aria-label={dark ? 'التبديل إلى المظهر الفاتح' : 'التبديل إلى المظهر الداكن'}>
       {dark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
     </Button>
   )
@@ -44,11 +45,11 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
-        <Link to="/" className="mr-1 flex items-center gap-2" aria-label="Sam home">
+        <Link to="/" className="me-1 flex items-center gap-2" aria-label="الصفحة الرئيسية لصُحبة">
           <span className="grid h-9 w-9 place-items-center rounded-md bg-primary text-primary-foreground">
             <BookOpen className="h-5 w-5" />
           </span>
-          <span className="hidden font-serif text-lg font-semibold sm:block">Sam</span>
+          <span className="hidden font-serif text-lg font-semibold sm:block">صُحبة</span>
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
@@ -61,50 +62,50 @@ export function Header() {
           ))}
         </nav>
 
-        <form className="ml-auto hidden w-56 items-center lg:flex" onSubmit={e => { e.preventDefault(); navigate(`/library?q=${encodeURIComponent(q)}`) }} role="search">
+        <form className="hidden w-56 items-center lg:flex" onSubmit={e => { e.preventDefault(); navigate(`/library?q=${encodeURIComponent(q)}`) }} role="search">
           <div className="relative w-full">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search books, authors"
-              aria-label="Search"
-              className="h-9 w-full rounded-md border border-input bg-card pl-8 pr-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+            <Search className="pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input dir="auto" value={q} onChange={e => setQ(e.target.value)} placeholder="ابحث عن كتاب أو مؤلف"
+              aria-label="بحث"
+              className="h-9 w-full rounded-md border border-input bg-card py-2 pe-2 ps-8 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
         </form>
 
-        <div className="ml-auto flex items-center gap-0.5 lg:ml-2">
+        <div className="flex items-center gap-0.5">
           <ThemeToggle />
           {user ? (
             <>
-              <Link to="/notifications" className="relative" aria-label="Notifications">
+              <Link to="/notifications" className="relative" aria-label="الإشعارات">
                 <Button variant="ghost" size="icon"><Bell className="h-[18px] w-[18px]" /></Button>
-                {unread > 0 && <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">{unread > 9 ? '9+' : unread}</span>}
+                {unread > 0 && <span className="absolute start-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">{unread > 9 ? `${formatNumber(9)}+` : formatNumber(unread)}</span>}
               </Link>
-              <Link to="/messages" className="hidden sm:block" aria-label="Messages"><Button variant="ghost" size="icon"><MessageSquare className="h-[18px] w-[18px]" /></Button></Link>
+              <Link to="/messages" className="hidden sm:block" aria-label="الرسائل"><Button variant="ghost" size="icon"><MessageSquare className="h-[18px] w-[18px]" /></Button></Link>
               <div className="relative">
-                <button onClick={() => setMenu(m => !m)} className="ml-1 rounded-full ring-offset-background focus-visible:ring-2 focus-visible:ring-ring" aria-haspopup="menu" aria-expanded={menu}>
+          <button onClick={() => setMenu(m => !m)} className="ms-1 rounded-full ring-offset-background focus-visible:ring-2 focus-visible:ring-ring" aria-haspopup="menu" aria-expanded={menu}>
                   <Avatar name={user.display_name} src={user.avatar_url} size={34} />
                 </button>
                 {menu && (
-                  <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-lg border border-border bg-card py-1 shadow-xl" role="menu">
+                  <div className="absolute end-0 mt-2 w-56 overflow-hidden rounded-lg border border-border bg-card py-1 shadow-xl" role="menu">
                     <div className="border-b border-border px-3 py-2">
                       <p className="truncate text-sm font-medium">{user.display_name}</p>
                       <p className="truncate text-xs text-muted-foreground">@{user.username}</p>
                     </div>
                     {[
-                      { to: `/reader/${user.id}`, label: 'My profile', icon: User },
-                      { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-                      { to: '/bookshelf', label: 'Bookshelf', icon: BookOpen },
-                      { to: '/articles/my', label: 'My writing', icon: PenLine },
-                      { to: '/settings', label: 'Settings', icon: User },
+                      { to: `/reader/${user.id}`, label: 'ملفي الشخصي', icon: User },
+                      { to: '/dashboard', label: 'لوحة التحكم', icon: LayoutDashboard },
+                      { to: '/bookshelf', label: 'رف الكتب', icon: BookOpen },
+                      { to: '/articles/my', label: 'كتاباتي', icon: PenLine },
+                      { to: '/settings', label: 'الإعدادات', icon: User },
                     ].map(i => (
                       <Link key={i.to} to={i.to} className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-secondary" role="menuitem">
                         <i.icon className="h-4 w-4 text-muted-foreground" /> {i.label}
                       </Link>
                     ))}
                     {user.role === 'admin' && (
-                      <Link to="/admin" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-secondary" role="menuitem"><Shield className="h-4 w-4 text-muted-foreground" /> Admin</Link>
+                      <Link to="/admin" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-secondary" role="menuitem"><Shield className="h-4 w-4 text-muted-foreground" /> الإدارة</Link>
                     )}
-                    <button onClick={async () => { await signOut(); navigate('/') }} className="flex w-full items-center gap-2 border-t border-border px-3 py-2 text-left text-sm text-destructive hover:bg-secondary" role="menuitem">
-                      <LogOut className="h-4 w-4" /> Sign out
+                    <button onClick={async () => { await signOut(); navigate('/') }} className="flex w-full items-center gap-2 border-t border-border px-3 py-2 text-start text-sm text-destructive hover:bg-secondary" role="menuitem">
+                      <LogOut className="h-4 w-4" /> تسجيل الخروج
                     </button>
                   </div>
                 )}
@@ -112,11 +113,11 @@ export function Header() {
             </>
           ) : (
             <div className="flex items-center gap-1.5">
-              <Link to="/signin"><Button variant="ghost" size="sm">Sign in</Button></Link>
-              <Link to="/signup"><Button size="sm">Join</Button></Link>
+              <Link to="/signin"><Button variant="ghost" size="sm">تسجيل الدخول</Button></Link>
+              <Link to="/signup"><Button size="sm">انضم إلينا</Button></Link>
             </div>
           )}
-          <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setOpen(o => !o)} aria-label="Menu" aria-expanded={open}>
+          <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setOpen(o => !o)} aria-label="القائمة" aria-expanded={open}>
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
         </div>
@@ -125,10 +126,10 @@ export function Header() {
       {open && (
         <div className="border-t border-border bg-background px-4 py-2 md:hidden">
           <form onSubmit={e => { e.preventDefault(); navigate(`/library?q=${encodeURIComponent(q)}`) }} className="mb-2">
-            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search books" aria-label="Search books"
+            <input dir="auto" value={q} onChange={e => setQ(e.target.value)} placeholder="ابحث في الكتب" aria-label="بحث في الكتب"
               className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm" />
           </form>
-          {[...nav, { to: '/groups', label: 'Groups', icon: Users }, { to: '/map', label: 'Reader map', icon: Compass }, { to: '/quotes', label: 'Quotes', icon: BookOpen }, { to: '/research-papers', label: 'Research', icon: BookOpen }].map(n => (
+          {[...nav, { to: '/groups', label: 'المجموعات', icon: Users }, { to: '/map', label: 'خريطة القرّاء', icon: Compass }, { to: '/quotes', label: 'الاقتباسات', icon: BookOpen }, { to: '/research-papers', label: 'الأبحاث', icon: BookOpen }].map(n => (
             <NavLink key={n.to} to={n.to} className="flex items-center gap-2 rounded-md px-2 py-2.5 text-sm hover:bg-secondary">
               <n.icon className="h-4 w-4" /> {n.label}
             </NavLink>
@@ -141,10 +142,10 @@ export function Header() {
 
 export function Footer() {
   const cols = [
-    { title: 'Read', links: [['Library', '/library'], ['Genres', '/genres'], ['Authors', '/authors'], ['Quotes', '/quotes'], ['Stories', '/stories']] },
-    { title: 'Community', links: [['Social feed', '/social'], ['Groups', '/groups'], ['Reader map', '/map'], ['Events', '/events'], ['Guidelines', '/community-guidelines']] },
-    { title: 'Writing', links: [['Articles', '/articles'], ['Write', '/articles/write'], ['Research', '/research-papers'], ['Submit research', '/research-papers/submit']] },
-    { title: 'About', links: [['About Sam', '/about'], ['Help centre', '/help-center'], ['Feedback', '/feedback'], ['Privacy', '/privacy'], ['Cookie policy', '/cookie-policy']] },
+    { title: 'القراءة', links: [['المكتبة', '/library'], ['التصنيفات', '/genres'], ['المؤلفون', '/authors'], ['الاقتباسات', '/quotes'], ['القصص', '/stories']] },
+    { title: 'المجتمع', links: [['المنشورات', '/social'], ['المجموعات', '/groups'], ['خريطة القرّاء', '/map'], ['الفعاليات', '/events'], ['إرشادات المجتمع', '/community-guidelines']] },
+    { title: 'الكتابة', links: [['المقالات', '/articles'], ['اكتب مقالاً', '/articles/write'], ['الأبحاث', '/research-papers'], ['إرسال بحث', '/research-papers/submit']] },
+    { title: 'عن المنصة', links: [['عن صُحبة', '/about'], ['مركز المساعدة', '/help-center'], ['أرسل ملاحظاتك', '/feedback'], ['الخصوصية', '/privacy'], ['سياسة ملفات الارتباط', '/cookie-policy']] },
   ]
   return (
     <footer className="mt-16 border-t border-border bg-secondary/30">
@@ -162,8 +163,8 @@ export function Footer() {
       </div>
       <div className="border-t border-border px-4 py-4">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 text-xs text-muted-foreground sm:flex-row">
-          <p>Sam — an independent, open rebuild. Not affiliated with any other reading platform.</p>
-          <p>Content shown is sample data for development.</p>
+          <p>صُحبة | SAHADHYAYI — منصة قراءة مجتمعية مستقلة ومفتوحة.</p>
+          <p>المحتوى المعروض تجريبي لأغراض المعاينة.</p>
         </div>
       </div>
     </footer>
@@ -175,7 +176,7 @@ export function Layout({ children }: { children?: React.ReactNode }) {
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return (
     <div className="flex min-h-screen flex-col">
-      <a href="#main" className="skip-link">Skip to content</a>
+      <a href="#main" className="skip-link">تجاوز إلى المحتوى</a>
       <Header />
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
         {children}

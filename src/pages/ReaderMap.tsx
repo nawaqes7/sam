@@ -4,9 +4,10 @@ import { MapPin } from 'lucide-react'
 import { Badge, Card, PageHeader, Select, Spinner } from '@/components/ui'
 import { api } from '@/lib/api'
 import type { Book, Profile, ShelfItem } from '@/lib/types'
+import { formatNumber } from '@/lib/slug'
 
 /**
- * Reader map.
+ * خريطة القرّاء.
  *
  * Rendered as a coordinate-plotted list rather than a tile map: no external
  * tile provider, no API key, no third-party tracking. Positions are derived
@@ -28,19 +29,19 @@ export default function ReaderMap() {
   }, [])
 
   const cities = useMemo(() => ['All', ...Array.from(new Set((profiles || []).map(p => p.city).filter(Boolean) as string[])).sort()], [profiles])
-  if (!profiles) return <Spinner label="Loading readers" />
+  if (!profiles) return <Spinner label="جارٍ تحميل القرّاء" />
 
   const located = profiles.filter(p => typeof p.lat === 'number' && typeof p.lng === 'number' && (city === 'All' || p.city === city))
-  // Equirectangular projection into the SVG viewBox.
+  // إسقاط إحداثيات العرض داخل مساحة SVG.
   const project = (lat: number, lng: number) => ({ x: ((lng + 180) / 360) * 100, y: ((90 - lat) / 180) * 60 })
 
   return (
     <div>
-      <PageHeader eyebrow="Nearby" title="Reader map" description="Where readers are, and what they have open right now. Locations are city-level only and can be hidden in settings."
-        action={<Select value={city} onChange={e => setCity(e.target.value)} aria-label="Filter by city">{cities.map(c => <option key={c} value={c}>{c === 'All' ? 'All cities' : c}</option>)}</Select>} />
+      <PageHeader eyebrow="بالقرب منك" title="خريطة القرّاء" description="أماكن وجود القرّاء والكتب التي يقرؤونها الآن. تُعرض المواقع على مستوى المدينة فقط، ويمكن إخفاؤها من الإعدادات."
+        action={<Select value={city} onChange={e => setCity(e.target.value)} aria-label="تصفية حسب المدينة">{cities.map(c => <option key={c} value={c}>{c === 'All' ? 'كل المدن' : c}</option>)}</Select>} />
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Card className="p-3">
-          <svg viewBox="0 0 100 60" className="w-full rounded-md bg-secondary/50" role="img" aria-label="World map of readers">
+          <svg viewBox="0 0 100 60" className="w-full rounded-md bg-secondary/50" role="img" aria-label="خريطة قرّاء العالم">
             <g fill="currentColor" className="text-border">
               {Array.from({ length: 7 }).map((_, i) => <line key={`h${i}`} x1={0} y1={i * 10} x2={100} y2={i * 10} stroke="currentColor" strokeWidth={0.15} opacity={0.5} />)}
               {Array.from({ length: 13 }).map((_, i) => <line key={`v${i}`} x1={i * 8} y1={0} x2={i * 8} y2={60} stroke="currentColor" strokeWidth={0.15} opacity={0.5} />)}
@@ -57,7 +58,7 @@ export default function ReaderMap() {
               )
             })}
           </svg>
-          <p className="mt-2 px-1 text-[11px] text-muted-foreground">Equirectangular plot of {located.length} located reader{located.length === 1 ? '' : 's'} from stored profile coordinates. No third-party map tiles.</p>
+          <p className="mt-2 px-1 text-[11px] text-muted-foreground">تمثيل لمواقع {formatNumber(located.length)} من القرّاء اعتمادًا على إحداثيات ملفاتهم الشخصية. لا تُستخدم خرائط من جهات خارجية.</p>
         </Card>
         <div className="space-y-2">
           {located.map(p => {
@@ -69,9 +70,9 @@ export default function ReaderMap() {
                     <p className="truncate text-sm font-medium">{p.display_name}</p>
                     <p className="flex items-center gap-1 text-[11px] text-muted-foreground"><MapPin className="h-3 w-3" /> {p.city}, {p.country}</p>
                   </div>
-                  <Badge variant="outline">{reading.length} open</Badge>
+                  <Badge variant="outline">{formatNumber(reading.length)} كتاب قيد القراءة</Badge>
                 </Link>
-                {reading.length > 0 && <p className="mt-1 truncate text-[11px] text-muted-foreground">Reading: {reading.join(', ')}</p>}
+                {reading.length > 0 && <p className="mt-1 truncate text-[11px] text-muted-foreground">يقرأ الآن: {reading.join('، ')}</p>}
               </Card>
             )
           })}

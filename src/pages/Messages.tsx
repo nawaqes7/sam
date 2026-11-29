@@ -36,51 +36,51 @@ export default function Messages() {
     try { const c: any = await api.getOrCreateConversation(id); setActive(c.id); loadConvs() } catch (e: any) { push(e.message, 'error') }
   }
 
-  if (!convs) return <Spinner label="Loading messages" />
+  if (!convs) return <Spinner label="جارٍ تحميل الرسائل" />
   const other = (c: Conversation) => profiles.find(p => p.id === c.participants.find(x => x !== user?.id))
 
   return (
     <div>
-      <PageHeader eyebrow="Private" title="Messages" description="Direct conversations with other readers. Nothing here is public." />
+      <PageHeader eyebrow="خاص" title="الرسائل" description="محادثات مباشرة مع قرّاء آخرين. لا شيء هنا متاح للعامة." />
       <div className="grid gap-4 md:grid-cols-[260px_1fr]">
         <div className="space-y-1.5">
-          {convs.length === 0 && <Card className="p-4 text-xs text-muted-foreground">No conversations yet. Open a reader's profile and choose Message.</Card>}
+          {convs.length === 0 && <Card className="p-4 text-xs text-muted-foreground">لا توجد محادثات بعد. افتح الملف الشخصي لقارئ واختر «مراسلة».</Card>}
           {convs.map(c => {
             const o = other(c)
             return (
-              <button key={c.id} onClick={() => setActive(c.id)} className={cn('w-full rounded-md border p-3 text-left', active === c.id ? 'border-primary bg-primary/5' : 'border-border hover:bg-secondary/60')}>
-                <p className="truncate text-sm font-medium">{o?.display_name || 'Reader'}</p>
-                <p className="truncate text-[11px] text-muted-foreground">{c.last_message || 'No messages yet'}</p>
+              <button key={c.id} onClick={() => setActive(c.id)} className={cn('w-full rounded-md border p-3 text-start', active === c.id ? 'border-primary bg-primary/5' : 'border-border hover:bg-secondary/60')}>
+                <p className="truncate text-sm font-medium">{o?.display_name || 'قارئ'}</p>
+                <p className="truncate text-[11px] text-muted-foreground">{c.last_message || 'لا توجد رسائل بعد'}</p>
                 <p className="text-[10px] text-muted-foreground">{timeAgo(c.last_message_at)}</p>
               </button>
             )
           })}
           <Card className="p-3">
-            <p className="mb-2 text-[11px] font-medium text-muted-foreground">Start a conversation</p>
+            <p className="mb-2 text-[11px] font-medium text-muted-foreground">ابدأ محادثة</p>
             <div className="space-y-1">
               {profiles.filter(p => p.id !== user?.id).slice(0, 5).map(p => (
-                <button key={p.id} onClick={() => startWith(p.id)} className="block w-full truncate rounded px-1 py-1 text-left text-xs hover:bg-secondary">{p.display_name}</button>
+                <button key={p.id} onClick={() => startWith(p.id)} className="block w-full truncate rounded px-1 py-1 text-start text-xs hover:bg-secondary">{p.display_name}</button>
               ))}
             </div>
           </Card>
         </div>
         <Card className="flex min-h-[420px] flex-col">
           {!active ? (
-            <div className="flex flex-1 items-center justify-center"><EmptyState icon={<MessageSquare className="h-6 w-6" />} title="Select a conversation" description="Choose a reader on the left to begin." /></div>
+            <div className="flex flex-1 items-center justify-center"><EmptyState icon={<MessageSquare className="h-6 w-6" />} title="اختر محادثة" description="اختر قارئًا من القائمة لبدء المحادثة." /></div>
           ) : (
             <>
               <div className="flex-1 space-y-2 overflow-y-auto p-4">
-                {msgs.length === 0 && <p className="text-sm text-muted-foreground">No messages yet — say hello.</p>}
+                {msgs.length === 0 && <p className="text-sm text-muted-foreground">لا توجد رسائل بعد — ابدأ بالتحية.</p>}
                 {msgs.map(m => (
-                  <div key={m.id} className={cn('max-w-[80%] rounded-lg px-3 py-2 text-sm', m.sender_id === user?.id ? 'ml-auto bg-primary text-primary-foreground' : 'bg-secondary')}>
+                  <div key={m.id} className={cn('max-w-[80%] rounded-lg px-3 py-2 text-sm', m.sender_id === user?.id ? 'me-auto bg-primary text-primary-foreground' : 'bg-secondary')}>
                     {m.content}
                     <span className={cn('mt-1 block text-[10px]', m.sender_id === user?.id ? 'text-primary-foreground/70' : 'text-muted-foreground')}>{timeAgo(m.created_at)}</span>
                   </div>
                 ))}
               </div>
               <div className="flex gap-2 border-t border-border p-3">
-                <Input value={draft} onChange={e => setDraft(e.target.value)} placeholder="Write a message" onKeyDown={e => e.key === 'Enter' && send()} />
-                <Button size="icon" onClick={send} loading={busy} aria-label="Send"><Send className="h-4 w-4" /></Button>
+                <Input value={draft} onChange={e => setDraft(e.target.value)} placeholder="اكتب رسالة" onKeyDown={e => e.key === 'Enter' && send()} />
+                <Button size="icon" onClick={send} loading={busy} aria-label="إرسال"><Send className="h-4 w-4" /></Button>
               </div>
             </>
           )}

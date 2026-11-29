@@ -28,12 +28,12 @@ export default function Social() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
       <div>
-        <PageHeader eyebrow="Community" title="The reading feed" description="Notes, questions and half-finished thoughts from readers you follow." />
+        <PageHeader eyebrow="المجتمع" title="موجز القراءة" description="ملاحظات وأسئلة وأفكار قيد الاكتمال من القرّاء الذين تتابعهم." />
         <div className="mb-4"><Composer onPosted={() => setTick(t => t + 1)} /></div>
-        <Tabs active={tab} onChange={id => setTab(id as any)} tabs={[{ id: 'all', label: 'Everyone', count: posts?.length }, { id: 'following', label: 'Your posts' }]} />
-        {!posts ? <Spinner label="Loading feed" /> : (
+        <Tabs active={tab} onChange={id => setTab(id as any)} tabs={[{ id: 'all', label: 'الجميع', count: posts?.length }, { id: 'following', label: 'منشوراتك' }]} />
+        {!posts ? <Spinner label="جارٍ تحميل الموجز" /> : (
           <div className="mt-4 space-y-3">
-            {shown.length === 0 && <Card className="p-6 text-sm text-muted-foreground">No posts yet. Be the first to say something.</Card>}
+            {shown.length === 0 && <Card className="p-6 text-sm text-muted-foreground">لا توجد منشورات بعد. كن أول من يشارك.</Card>}
             {shown.map(p => (
               <PostCard key={p.id} post={p}
                 author={profiles.find(x => x.id === p.user_id)}
@@ -45,7 +45,7 @@ export default function Social() {
       </div>
       <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
         <Card className="p-4">
-          <h2 className="font-serif text-sm font-semibold">Readers here</h2>
+          <h2 className="font-serif text-sm font-semibold">قرّاء هنا</h2>
           <ul className="mt-3 space-y-2.5">
             {profiles.slice(0, 6).map(p => (
               <li key={p.id}>
@@ -56,14 +56,14 @@ export default function Social() {
               </li>
             ))}
           </ul>
-          <Link to="/map" className="mt-3 block text-xs text-primary hover:underline">See them on a map →</Link>
+          <Link to="/map" className="mt-3 block text-xs text-primary hover:underline">اعرضهم على الخريطة ←</Link>
         </Card>
         <Card className="p-4">
-          <h2 className="font-serif text-sm font-semibold">Groups</h2>
+          <h2 className="font-serif text-sm font-semibold">المجموعات</h2>
           <ul className="mt-2 space-y-1.5">
             {groups.map(g => <li key={g.id}><Link to={`/groups/${g.id}`} className="block truncate text-xs text-muted-foreground hover:text-primary">{g.name}</Link></li>)}
           </ul>
-          <Link to="/groups" className="mt-3 block text-xs text-primary hover:underline">All groups →</Link>
+          <Link to="/groups" className="mt-3 block text-xs text-primary hover:underline">كل المجموعات ←</Link>
         </Card>
       </aside>
     </div>

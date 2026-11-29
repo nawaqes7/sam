@@ -22,8 +22,8 @@ export default {
       },
       borderRadius: { lg: 'var(--radius)', md: 'calc(var(--radius) - 2px)', sm: 'calc(var(--radius) - 4px)' },
       fontFamily: {
-        serif: ['"Source Serif 4"', 'Georgia', 'Cambria', 'serif'],
-        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        serif: ['"IBM Plex Sans Arabic"', '"Noto Sans Arabic"', 'Tajawal', '"Source Serif 4"', 'Georgia', 'serif'],
+        sans: ['"IBM Plex Sans Arabic"', '"Noto Sans Arabic"', 'Tajawal', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
       },
       keyframes: {
         'fade-in': { from: { opacity: '0', transform: 'translateY(6px)' }, to: { opacity: '1', transform: 'none' } },

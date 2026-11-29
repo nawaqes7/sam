@@ -5,6 +5,7 @@ import { Badge, Button, Card, EmptyState, Input, PageHeader, Select, Spinner } f
 import { BookCard } from '@/components/book'
 import { api } from '@/lib/api'
 import type { Book } from '@/lib/types'
+import { formatNumber } from '@/lib/slug'
 
 export default function Library() {
   const [params, setParams] = useSearchParams()
@@ -42,37 +43,37 @@ export default function Library() {
 
   return (
     <div>
-      <PageHeader eyebrow="Catalogue" title="Library" description="Every book on Sam, searchable by title, author, genre and language." />
+      <PageHeader eyebrow="الفهرس" title="المكتبة" description="كل كتب «صُحبة»، ويمكن البحث فيها بالعنوان والمؤلف والنوع واللغة." />
       <Card className="mb-6 p-4">
         <div className="grid gap-3 sm:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search titles, authors, genres" className="pl-9" aria-label="Search the library" />
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={q} onChange={e => setQ(e.target.value)} placeholder="ابحث عن العناوين أو المؤلفين أو الأنواع" className="ps-9" aria-label="ابحث في المكتبة" />
           </div>
-          <Select value={genre} onChange={e => setGenre(e.target.value)} aria-label="Filter by genre">
-            {genres.map(g => <option key={g} value={g}>{g === 'All' ? 'All genres' : g}</option>)}
+          <Select value={genre} onChange={e => setGenre(e.target.value)} aria-label="تصفية حسب النوع">
+            {genres.map(g => <option key={g} value={g}>{g === 'All' ? 'كل الأنواع' : g}</option>)}
           </Select>
-          <Select value={lang} onChange={e => setLang(e.target.value)} aria-label="Filter by language">
-            {langs.map(l => <option key={l} value={l}>{l === 'All' ? 'All languages' : l}</option>)}
+          <Select value={lang} onChange={e => setLang(e.target.value)} aria-label="تصفية حسب اللغة">
+            {langs.map(l => <option key={l} value={l}>{l === 'All' ? 'كل اللغات' : l}</option>)}
           </Select>
-          <Select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort order">
-            <option value="title">Title A–Z</option>
-            <option value="rating">Highest rated</option>
-            <option value="year">Newest</option>
-            <option value="pages">Shortest read</option>
+          <Select value={sort} onChange={e => setSort(e.target.value)} aria-label="ترتيب النتائج">
+            <option value="title">العنوان: أ–ي</option>
+            <option value="rating">الأعلى تقييمًا</option>
+            <option value="year">الأحدث</option>
+            <option value="pages">الأقل صفحات</option>
           </Select>
         </div>
         {(q || genre !== 'All' || lang !== 'All') && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground">{results.length} result{results.length === 1 ? '' : 's'}</span>
-            <Button variant="ghost" size="sm" onClick={() => { setQ(''); setGenre('All'); setLang('All') }}><X className="h-3 w-3" /> Clear</Button>
+            <span className="text-xs text-muted-foreground">{formatNumber(results.length)} نتيجة</span>
+            <Button variant="ghost" size="sm" onClick={() => { setQ(''); setGenre('All'); setLang('All') }}><X className="h-3 w-3" /> مسح</Button>
           </div>
         )}
       </Card>
 
-      {!books ? <Spinner label="Loading catalogue" /> : results.length === 0 ? (
-        <EmptyState icon={<Search className="h-6 w-6" />} title="No books match" description="Try a broader search term, or clear the filters." action={<Button onClick={() => { setQ(''); setGenre('All'); setLang('All') }}>Clear filters</Button>} />
+      {!books ? <Spinner label="جارٍ تحميل الفهرس" /> : results.length === 0 ? (
+        <EmptyState icon={<Search className="h-6 w-6" />} title="لا توجد كتب مطابقة" description="جرّب كلمات بحث أعمّ أو امسح عوامل التصفية." action={<Button onClick={() => { setQ(''); setGenre('All'); setLang('All') }}>مسح عوامل التصفية</Button>} />
       ) : (
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{results.map(b => <BookCard key={b.id} book={b} />)}</div>
       )}

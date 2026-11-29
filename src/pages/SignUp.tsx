@@ -16,29 +16,29 @@ export default function SignUp() {
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setErr(''); setBusy(true)
     try {
-      await api.signUp(form as any); await refresh(); push('Welcome to Sam.'); nav('/dashboard')
-    } catch (e: any) { setErr(e.message || 'Could not create the account.') } finally { setBusy(false) }
+      await api.signUp(form as any); await refresh(); push('مرحبًا بك في Sam.'); nav('/dashboard')
+    } catch (e: any) { setErr(e.message || 'تعذّر إنشاء الحساب.') } finally { setBusy(false) }
   }
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value })
 
   return (
     <div className="mx-auto max-w-md py-8">
       <div className="mb-6 text-center">
-        <h1 className="text-2xl">Create your account</h1>
-        <p className="mt-1 text-sm text-muted-foreground">A shelf, a profile, and a place to write.</p>
+        <h1 className="text-2xl">أنشئ حسابك</h1>
+        <p className="mt-1 text-sm text-muted-foreground">رفّ كتب وملف شخصي ومساحة للكتابة.</p>
       </div>
       <Card className="p-6">
         <form onSubmit={submit}>
-          <Field label="Display name" htmlFor="dn"><Input id="dn" required value={form.display_name} onChange={set('display_name')} placeholder="Meera Iyer" /></Field>
-          <Field label="Username" htmlFor="un" hint="Letters, numbers, dashes."><Input id="un" required pattern="[a-zA-Z0-9_-]{3,30}" value={form.username} onChange={set('username')} placeholder="meera" /></Field>
-          <Field label="Email" htmlFor="em"><Input id="em" type="email" required autoComplete="email" value={form.email} onChange={set('email')} /></Field>
-          <Field label="Password" htmlFor="pw" hint="At least 6 characters."><Input id="pw" type="password" required minLength={6} autoComplete="new-password" value={form.password} onChange={set('password')} /></Field>
+          <Field label="الاسم الظاهر" htmlFor="dn"><Input id="dn" required value={form.display_name} onChange={set('display_name')} placeholder="ميرا آير" /></Field>
+          <Field label="اسم المستخدم" htmlFor="un" hint="حروف وأرقام وشرطات فقط."><Input id="un" required pattern="[a-zA-Z0-9_-]{3,30}" value={form.username} onChange={set('username')} placeholder="meera" /></Field>
+          <Field label="البريد الإلكتروني" htmlFor="em"><Input id="em" type="email" required autoComplete="email" value={form.email} onChange={set('email')} /></Field>
+          <Field label="كلمة المرور" htmlFor="pw" hint="6 أحرف على الأقل."><Input id="pw" type="password" required minLength={6} autoComplete="new-password" value={form.password} onChange={set('password')} /></Field>
           {err && <p className="mb-3 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">{err}</p>}
-          <Button type="submit" className="w-full" loading={busy}>Create account</Button>
+          <Button type="submit" className="w-full" loading={busy}>إنشاء الحساب</Button>
         </form>
-        <p className="mt-4 text-center text-xs text-muted-foreground">Already have an account? <Link to="/signin" className="font-medium text-primary hover:underline">Sign in</Link></p>
+        <p className="mt-4 text-center text-xs text-muted-foreground">هل لديك حساب بالفعل؟ <Link to="/signin" className="font-medium text-primary hover:underline">سجّل الدخول</Link></p>
       </Card>
-      <p className="mt-4 text-center text-[11px] text-muted-foreground">By joining you agree to the community guidelines. Sample data is used in this build.</p>
+      <p className="mt-4 text-center text-[11px] text-muted-foreground">بانضمامك، فإنك توافق على إرشادات المجتمع. يستخدم هذا الإصدار بيانات تجريبية.</p>
     </div>
   )
 }

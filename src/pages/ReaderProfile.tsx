@@ -7,7 +7,7 @@ import { PostCard } from '@/components/social/PostCard'
 import { api } from '@/lib/api'
 import { useAuth } from '@/context/AuthContext'
 import type { Book, Post, Profile, ShelfItem } from '@/lib/types'
-import { formatDate } from '@/lib/slug'
+import { formatDate, formatNumber } from '@/lib/slug'
 
 export default function ReaderProfile() {
   const { id = '' } = useParams()
@@ -35,17 +35,17 @@ export default function ReaderProfile() {
     })
   }, [id, user?.id])
 
-  if (profile === undefined) return <Spinner label="Loading reader" />
-  if (profile === null) return <Card className="p-8 text-center"><h1 className="text-xl">Reader not found</h1><Link to="/social" className="mt-2 inline-block text-sm text-primary hover:underline">Back to the feed</Link></Card>
+  if (profile === undefined) return <Spinner label="جارٍ تحميل القارئ" />
+  if (profile === null) return <Card className="p-8 text-center"><h1 className="text-xl">لم يُعثر على القارئ</h1><Link to="/social" className="mt-2 inline-block text-sm text-primary hover:underline">العودة إلى المنشورات</Link></Card>
 
   const isMe = user?.id === profile.id
   async function follow() {
-    if (!user) return push('Sign in to follow readers.', 'error')
+    if (!user) return push('سجّل الدخول لمتابعة القرّاء.', 'error')
     try { const now = await api.toggleFollow(profile!.id); setFollowing(now); setFollowers(n => n + (now ? 1 : -1)) }
     catch (e: any) { push(e.message, 'error') }
   }
   async function message() {
-    if (!user) return push('Sign in to message.', 'error')
+    if (!user) return push('سجّل الدخول لإرسال رسالة.', 'error')
     try { const c: any = await api.getOrCreateConversation(profile!.id); nav(`/messages?c=${c.id}`) }
     catch (e: any) { push(e.message, 'error') }
   }
@@ -57,37 +57,37 @@ export default function ReaderProfile() {
         <div className="flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl">{profile.display_name}</h1>
-            {profile.role !== 'user' && <Badge variant="accent">{profile.role}</Badge>}
+            {profile.role !== 'user' && <Badge variant="accent">{{ admin: 'مدير', moderator: 'مشرف' }[profile.role] || profile.role}</Badge>}
           </div>
-          <p className="text-sm text-muted-foreground">@{profile.username}</p>
-          <p className="mt-2 max-w-xl text-sm">{profile.bio || 'This reader has not written a bio yet.'}</p>
+          <p dir="ltr" className="text-sm text-muted-foreground">@{profile.username}</p>
+          <p className="mt-2 max-w-xl text-sm">{profile.bio || 'لم يكتب هذا القارئ نبذةً عنه بعد.'}</p>
           <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
             {profile.city && <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" /> {profile.city}, {profile.country}</span>}
-            {profile.website && <a href={profile.website} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 hover:text-primary"><Globe className="h-3 w-3" /> {profile.website.replace(/^https?:\/\//, '')}</a>}
-            <span>Joined {formatDate(profile.created_at)}</span>
+            {profile.website && <a dir="ltr" href={profile.website} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 hover:text-primary"><Globe className="h-3 w-3" /> {profile.website.replace(/^https?:\/\//, '')}</a>}
+            <span>انضمّ في {formatDate(profile.created_at)}</span>
           </div>
           <div className="mt-3 flex gap-5 text-sm">
-            <span><b className="font-serif text-base">{followers}</b> <span className="text-muted-foreground">followers</span></span>
-            <span><b className="font-serif text-base">{followingCount}</b> <span className="text-muted-foreground">following</span></span>
-            <span><b className="font-serif text-base">{shelf.filter(s => s.status === 'finished').length}</b> <span className="text-muted-foreground">finished</span></span>
+            <span><b className="font-serif text-base">{formatNumber(followers)}</b> <span className="text-muted-foreground">متابعًا</span></span>
+            <span><b className="font-serif text-base">{formatNumber(followingCount)}</b> <span className="text-muted-foreground">يتابع</span></span>
+            <span><b className="font-serif text-base">{formatNumber(shelf.filter(s => s.status === 'finished').length)}</b> <span className="text-muted-foreground">كتابًا أتمّ قراءته</span></span>
           </div>
         </div>
         {!isMe && (
           <div className="flex gap-2">
             <Button variant={following ? 'outline' : 'primary'} onClick={follow}>
-              {following ? <><UserCheck className="h-4 w-4" /> Following</> : <><UserPlus className="h-4 w-4" /> Follow</>}
+              {following ? <><UserCheck className="h-4 w-4" /> تتابعه</> : <><UserPlus className="h-4 w-4" /> متابعة</>}
             </Button>
-            <Button variant="outline" onClick={message}><MessageSquare className="h-4 w-4" /> Message</Button>
+            <Button variant="outline" onClick={message}><MessageSquare className="h-4 w-4" /> مراسلة</Button>
           </div>
         )}
-        {isMe && <Link to="/settings"><Button variant="outline">Edit profile</Button></Link>}
+        {isMe && <Link to="/settings"><Button variant="outline">عدّل الملف الشخصي</Button></Link>}
       </Card>
 
-      <Tabs active={tab} onChange={id => setTab(id as any)} tabs={[{ id: 'shelf', label: 'Shelf', count: shelf.length }, { id: 'posts', label: 'Posts', count: posts.length }]} />
+      <Tabs active={tab} onChange={id => setTab(id as any)} tabs={[{ id: 'shelf', label: 'رفّ الكتب', count: shelf.length }, { id: 'posts', label: 'المنشورات', count: posts.length }]} />
 
       {tab === 'shelf' ? (
         <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {shelf.length === 0 && <p className="text-sm text-muted-foreground">Nothing on this shelf yet.</p>}
+          {shelf.length === 0 && <p className="text-sm text-muted-foreground">لا توجد كتب على هذا الرف بعد.</p>}
           {shelf.map(s => {
             const b = books.find(x => x.id === s.book_id); if (!b) return null
             return (
@@ -96,7 +96,7 @@ export default function ReaderProfile() {
                 <div className="min-w-0 flex-1">
                   <Link to={`/book/${b.id}`} className="block truncate font-serif text-sm hover:text-primary">{b.title}</Link>
                   <p className="text-[11px] text-muted-foreground">{b.author}</p>
-                  <div className="mt-1 flex items-center gap-1.5"><Progress value={s.progress} className="h-1" /><span className="text-[10px] text-muted-foreground">{s.progress}%</span></div>
+                  <div className="mt-1 flex items-center gap-1.5"><Progress value={s.progress} className="h-1" /><span className="text-[10px] text-muted-foreground">{formatNumber(s.progress)}%</span></div>
                 </div>
               </Card>
             )
@@ -104,7 +104,7 @@ export default function ReaderProfile() {
         </div>
       ) : (
         <div className="mt-4 space-y-3">
-          {posts.length === 0 && <Card className="p-6 text-sm text-muted-foreground">No posts yet.</Card>}
+          {posts.length === 0 && <Card className="p-6 text-sm text-muted-foreground">لا توجد منشورات بعد.</Card>}
           {posts.map(p => <PostCard key={p.id} post={p} author={profile} book={books.find(b => b.id === p.book_id)} />)}
         </div>
       )}

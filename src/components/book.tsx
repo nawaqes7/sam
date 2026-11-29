@@ -5,6 +5,7 @@ import { useAuth } from '@/context/AuthContext'
 import { api } from '@/lib/api'
 import type { Book, ShelfItem, ShelfStatus } from '@/lib/types'
 import { cn } from '@/lib/cn'
+import { formatNumber } from '@/lib/slug'
 import { useState } from 'react'
 
 const palettes = [
@@ -24,7 +25,7 @@ export function BookCover({ book, className, width = 120 }: { book: Pick<Book, '
         <span className="block h-[2px] w-6 bg-white/60" />
         <p className="mt-1 truncate text-[9px] uppercase tracking-wider text-white/80">{book.author}</p>
       </div>
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-[6px] bg-black/25" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-[6px] bg-black/25" />
     </div>
   )
 }
@@ -38,16 +39,16 @@ export function BookCard({ book }: { book: Book }) {
         <p className="mt-0.5 truncate text-xs text-muted-foreground">{book.author}</p>
         <div className="mt-1.5 flex items-center gap-1.5">
           <Stars value={book.rating} size={11} />
-          <span className="text-[11px] text-muted-foreground">{book.rating.toFixed(1)}</span>
+          <span className="text-[11px] text-muted-foreground">{formatNumber(Number(book.rating.toFixed(1)), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
         </div>
-        <p className="mt-1 text-[11px] text-muted-foreground">{book.pages ? `${book.pages} pp · ` : ''}{book.genre}</p>
+        <p className="mt-1 text-[11px] text-muted-foreground">{book.pages ? `${formatNumber(book.pages)} صفحة · ` : ''}{book.genre}</p>
       </div>
     </Link>
   )
 }
 
 const statusLabels: Record<ShelfStatus, string> = {
-  want_to_read: 'Want to read', reading: 'Reading', finished: 'Finished', dnf: 'Set aside',
+  want_to_read: 'أريد قراءته', reading: 'أقرأه الآن', finished: 'أتممته', dnf: 'أوقفته مؤقتًا',
 }
 
 export function ShelfButton({ book, initial, onChange, compact }: { book: Book; initial?: ShelfItem | null; onChange?: (s: ShelfStatus | null) => void; compact?: boolean }) {
@@ -58,28 +59,28 @@ export function ShelfButton({ book, initial, onChange, compact }: { book: Book; 
   const [open, setOpen] = useState(false)
 
   async function apply(status: ShelfStatus | null) {
-    if (!user) { push('Sign in to build your shelf.', 'error'); return }
+    if (!user) { push('سجّل الدخول لتنظيم رفّ كتبك.', 'error'); return }
     setBusy(true)
     try {
-      if (status === null) { await api.removeFromShelf(user.id, book.id); setItem(null); push('Removed from your shelf.') }
-      else { await api.setShelf(user.id, book.id, status, status === 'finished' ? 100 : item?.progress || 0); setItem({ ...(item || { id: 'tmp', user_id: user.id, book_id: book.id, progress: 0, created_at: new Date().toISOString(), updated_at: new Date().toISOString() }), status } as ShelfItem); push(`Moved to “${statusLabels[status]}”.`) }
+      if (status === null) { await api.removeFromShelf(user.id, book.id); setItem(null); push('أُزيل من رفّك.') }
+      else { await api.setShelf(user.id, book.id, status, status === 'finished' ? 100 : item?.progress || 0); setItem({ ...(item || { id: 'tmp', user_id: user.id, book_id: book.id, progress: 0, created_at: new Date().toISOString(), updated_at: new Date().toISOString() }), status } as ShelfItem); push(`تم تحديث حالة الكتاب إلى «${statusLabels[status]}».`) }
       onChange?.(status); setOpen(false)
-    } catch (e: any) { push(e.message || 'Could not update shelf.', 'error') } finally { setBusy(false) }
+    } catch (e: any) { push(e.message || 'تعذّر تحديث رفّك.', 'error') } finally { setBusy(false) }
   }
 
   if (item) {
     return (
-      <div className="relative">
+      <div className="relative" dir="rtl">
         <Button variant="outline" size={compact ? 'sm' : 'md'} onClick={() => setOpen(o => !o)}>
           {item.status === 'finished' ? <Check className="h-4 w-4" /> : item.status === 'reading' ? <BookOpen className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
           {statusLabels[item.status]}
         </Button>
         {open && (
-          <div className="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-md border border-border bg-card shadow-lg">
+          <div className="absolute start-0 z-20 mt-1 w-44 overflow-hidden rounded-md border border-border bg-card shadow-lg" dir="rtl">
             {(Object.keys(statusLabels) as ShelfStatus[]).map(s => (
-              <button key={s} onClick={() => apply(s)} className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary">{statusLabels[s]}</button>
+              <button key={s} onClick={() => apply(s)} className="block w-full px-3 py-2 text-start text-sm hover:bg-secondary">{statusLabels[s]}</button>
             ))}
-            <button onClick={() => apply(null)} className="block w-full border-t border-border px-3 py-2 text-left text-sm text-destructive hover:bg-secondary">Remove</button>
+            <button onClick={() => apply(null)} className="block w-full border-t border-border px-3 py-2 text-start text-sm text-destructive hover:bg-secondary">إزالة</button>
           </div>
         )}
       </div>
@@ -87,7 +88,7 @@ export function ShelfButton({ book, initial, onChange, compact }: { book: Book; 
   }
   return (
     <Button onClick={() => apply('want_to_read')} loading={busy} size={compact ? 'sm' : 'md'}>
-      <Plus className="h-4 w-4" /> Add to shelf
+      <Plus className="h-4 w-4" /> أضف إلى رفّي
     </Button>
   )
 }

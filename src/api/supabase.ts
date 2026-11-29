@@ -18,8 +18,8 @@ import type {
 import { slugify } from '@/lib/slug'
 
 const sb = supabase as any
-const need = () => { if (!sb) throw new Error('Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.') ; return sb }
-const notImpl = (name: string) => { throw new Error(`"${name}" is not implemented in the Supabase adapter yet. Use VITE_BACKEND=mock, or extend src/api/supabase.ts against your schema.`) }
+const need = () => { if (!sb) throw new Error('لم يتم إعداد Supabase. اضبط VITE_SUPABASE_URL وVITE_SUPABASE_ANON_KEY.') ; return sb }
+const notImpl = (_name: string) => { throw new Error('هذه الوظيفة غير متاحة في وضع قاعدة البيانات حتى الآن. استخدم الوضع التجريبي أو أكمل ربط الوظيفة المطلوبة.') }
 
 const mapProfile = (r: any): Profile => ({
   id: r.id, username: r.username, display_name: r.display_name, avatar_url: r.avatar_url,
@@ -28,8 +28,8 @@ const mapProfile = (r: any): Profile => ({
 })
 const mapBook = (r: any): Book => ({
   id: r.id, title: r.title, author: r.author, cover_url: r.cover_url || undefined, description: r.description || '',
-  genre: r.genre || 'General', year: r.year ?? undefined, pages: r.pages ?? undefined,
-  language: r.language || 'English', rating: Number(r.rating || 0), ratings_count: r.ratings_count || 0, isbn: r.isbn || undefined,
+  genre: r.genre || 'عام', year: r.year ?? undefined, pages: r.pages ?? undefined,
+  language: r.language || 'الإنجليزية', rating: Number(r.rating || 0), ratings_count: r.ratings_count || 0, isbn: r.isbn || undefined,
 })
 const mapShelf = (r: any): ShelfItem => ({
   id: r.id, user_id: r.user_id, book_id: r.book_id, status: r.status, progress: r.progress || 0,
@@ -68,7 +68,7 @@ export const supabaseApi = {
   },
   async resetPassword(email: string) {
     const c = need(); const { error } = await c.auth.resetPasswordForEmail(email); if (error) throw error
-    return 'If that address has an account, a reset email is on its way.'
+    return 'إذا كان لهذا البريد حساب، فستصلك رسالة لإعادة تعيين كلمة المرور.'
   },
 
   /* profiles */
@@ -80,14 +80,14 @@ export const supabaseApi = {
   },
   async updateProfile(patch: Partial<Profile>) {
     const c = need(); const { data: u } = await c.auth.getUser()
-    if (!u?.user) throw new Error('Not signed in.')
+    if (!u?.user) throw new Error('لم تسجّل الدخول.')
     const { data, error } = await c.from('profiles').update(patch).eq('id', u.user.id).select().single()
     if (error) throw error; return mapProfile(data)
   },
   async getSettings(): Promise<Settings> {
     const c = need(); const { data: u } = await c.auth.getUser()
     const { data } = await c.from('settings').select('*').eq('user_id', u.user.id).maybeSingle()
-    return data || { user_id: u.user.id, theme: 'system', email_notifications: true, push_notifications: false, show_location: true, show_shelf: true, language: 'en', reading_goal: 24 }
+    return data || { user_id: u.user.id, theme: 'system', email_notifications: true, push_notifications: false, show_location: true, show_shelf: true, language: 'ar', reading_goal: 24 }
   },
   async updateSettings(patch: Partial<Settings>) {
     const c = need(); const { data: u } = await c.auth.getUser()
@@ -253,7 +253,7 @@ export const supabaseApi = {
   async getStory(slug: string) { const { data } = await need().from('stories').select('*').eq('slug', slug).maybeSingle(); return data || null },
   async createStory(input: any) {
     const c = need(); const { data: u } = await c.auth.getUser()
-    const { data, error } = await c.from('stories').insert({ title: input.title, summary: input.summary, genre: input.genre, slug: slugify(input.title), author_id: u.user.id, parts: [{ id: 'p1', title: 'Part One', body: input.body }] }).select().single()
+    const { data, error } = await c.from('stories').insert({ title: input.title, summary: input.summary, genre: input.genre, slug: slugify(input.title), author_id: u.user.id, parts: [{ id: 'p1', title: 'الجزء الأول', body: input.body }] }).select().single()
     if (error) throw error; return data
   },
   async listResearch(): Promise<ResearchPaper[]> { const { data, error } = await need().from('research_papers').select('*').order('created_at', { ascending: false }); if (error) throw error; return data || [] },
